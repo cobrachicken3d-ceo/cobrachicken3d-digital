@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cobrachicken3d-ceo.github.io/cobrachicken3d-digital/sitemap.xml
