@@ -94,6 +94,18 @@
   .btn-outline{background:transparent;color:var(--ink);border-color:var(--line)}
   .btn-outline:hover{border-color:var(--ink)}
   .honk-note{font-size:.9rem;color:#cbbfa6;margin-top:.9rem}
+  /* suggestions */
+  .suggest-panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.5rem;box-shadow:var(--shadow);max-width:720px;margin:2.5rem auto}
+  .suggest-panel h2{font-size:1.3rem;margin-bottom:.35rem}
+  .suggest-panel p{color:var(--muted);font-size:.95rem;margin-bottom:1rem}
+  .suggest-chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+  .chip{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:.45rem 1rem;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+  .chip[aria-pressed="true"]{border-color:var(--red);color:var(--red)}
+  .suggest-panel textarea{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:1rem;padding:.75rem;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+  .suggest-panel textarea:focus{outline:none;border-color:var(--red)}
+  .suggest-hint{color:var(--red);font-size:.9rem;min-height:1.2em;margin:.5rem 0}
+  .suggest-note{font-size:.85rem;color:var(--muted);margin-top:.75rem}
+
 
   /* doors */
   .doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:-2rem auto 0;position:relative;z-index:2}
@@ -198,6 +210,7 @@
         <div class="btnrow">
           <a class="btn btn-red" href="#apps">See the apps</a>
           <button class="btn btn-ghost" id="honkBtn" type="button">Honk the goose</button>
+          <button class="btn btn-ghost" id="suggestBtn" type="button">Suggestions</button>
         </div>
         <p class="honk-note">Made by CobraChicken3D Digital. The goose insists on being heard.</p>
       </div>
@@ -354,6 +367,24 @@
   </section>
 </main>
 
+
+<section class="suggest-panel" id="suggestPanel" hidden>
+  <h2>Got a suggestion?</h2>
+  <p>Tell me what you'd like to see here — or what you love or hate about the site. It goes straight to my inbox.</p>
+  <div class="suggest-chips" role="group" aria-label="What do you think of the site?">
+    <button class="chip" type="button" data-feel="Love it" aria-pressed="false">Love it</button>
+    <button class="chip" type="button" data-feel="It's OK" aria-pressed="false">It's OK</button>
+    <button class="chip" type="button" data-feel="Not for me" aria-pressed="false">Not for me</button>
+  </div>
+  <label for="suggestText" style="position:absolute;left:-9999px">Your suggestion</label>
+  <textarea id="suggestText" placeholder="What would you like to see — or what do you love or hate?"></textarea>
+  <p class="suggest-hint" id="suggestHint"></p>
+  <div class="btnrow">
+    <button class="btn btn-red" id="suggestSend" type="button">Send suggestion</button>
+  </div>
+  <p class="suggest-note">Sending opens your email app with the message addressed to cobrachicken3d@gmail.com — just hit send.</p>
+</section>
+
 <footer>
   <div class="wrap">
     <div class="foot">
@@ -385,6 +416,34 @@
     try{ audio.currentTime=0; var p=audio.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){}
     logo.classList.remove('wiggle'); void logo.offsetWidth; logo.classList.add('wiggle');
   });
+
+  // Suggestions
+  var suggestBtn=document.getElementById('suggestBtn');
+  var suggestPanel=document.getElementById('suggestPanel');
+  var suggestText=document.getElementById('suggestText');
+  var suggestHint=document.getElementById('suggestHint');
+  var suggestSend=document.getElementById('suggestSend');
+  var feel='';
+  var chips=document.querySelectorAll('#suggestPanel .chip');
+  suggestBtn.addEventListener('click',function(){
+    suggestPanel.hidden=!suggestPanel.hidden;
+    if(!suggestPanel.hidden){ suggestPanel.scrollIntoView({behavior:'smooth',block:'center'}); suggestText.focus(); }
+  });
+  chips.forEach(function(c){
+    c.addEventListener('click',function(){
+      chips.forEach(function(x){x.setAttribute('aria-pressed','false')});
+      c.setAttribute('aria-pressed','true');
+      feel=c.getAttribute('data-feel');
+    });
+  });
+  suggestSend.addEventListener('click',function(){
+    var msg=suggestText.value.trim();
+    if(!msg){ suggestHint.textContent='Write a little something first — even one line helps.'; suggestText.focus(); return; }
+    suggestHint.textContent='';
+    var body='What I think: '+(feel||'No rating picked')+'\n\n'+msg+'\n\n— sent from the CobraChicken3D Digital hub';
+    window.location.href='mailto:cobrachicken3d@gmail.com?subject='+encodeURIComponent('CobraChicken3D suggestion')+'&body='+encodeURIComponent(body);
+  });
+
 
   // Shade diagram: front view of a panelled shade, panels curve away at the edges
   var svg=document.getElementById('shadeSvg');
